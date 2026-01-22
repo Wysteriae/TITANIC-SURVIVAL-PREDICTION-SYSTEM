@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Titanic Survival Prediction | CSC415 Project</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <header class="hero">
+        <div class="hero-badge">Historical Analysis AI</div>
+        <h1 class="hero-title">Titanic Survival</h1>
+        <p class="hero-subtitle">
+          Predicting passenger survival probabilities using Random Forest
+          patterns and historical records.
+        </p>
+      </header>
+
+      <main class="card">
+        <div class="card-header">
+          <h2 class="card-title">Passenger Profile</h2>
+          <p class="card-subtitle">
+            Enter the passenger's details for survival analysis
+          </p>
+        </div>
+
+        <form id="predictionForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Passenger Class</label>
+              <select id="pclass" required>
+                <option value="1">1st Class (Upper)</option>
+                <option value="2">2nd Class (Middle)</option>
+                <option value="3" selected>3rd Class (Lower)</option>
+              </select>
+              <span class="input-hint">Ticket socioeconomic status</span>
+            </div>
+            <div class="form-group">
+              <label>Gender</label>
+              <select id="sex" required>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+              </select>
+              <span class="input-hint">Passenger gender</span>
+            </div>
+            <div class="form-group">
+              <label>Age</label>
+              <input
+                type="number"
+                id="age"
+                min="0"
+                max="100"
+                placeholder="25"
+                required
+              />
+              <span class="input-hint">Age in years</span>
+            </div>
+            <div class="form-group">
+              <label>Siblings/Spouses</label>
+              <input
+                type="number"
+                id="sibsp"
+                min="0"
+                max="10"
+                value="0"
+                required
+              />
+              <span class="input-hint">Number of relatives on board</span>
+            </div>
+            <div class="form-group">
+              <label>Fare Paid</label>
+              <input
+                type="number"
+                id="fare"
+                step="0.01"
+                min="0"
+                placeholder="32.00"
+                required
+              />
+              <span class="input-hint">Ticket price (in £)</span>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary" id="predictBtn">
+            Run Survival Analysis →
+          </button>
+        </form>
+
+        <div class="loading" id="loading">
+          <div class="spinner"></div>
+          <p>Processing historical data...</p>
+        </div>
+
+        <div class="result-section" id="resultSection">
+          <div class="result-badge">Prediction Result</div>
+          <h3 class="result-title" id="predictionResult">Survived</h3>
+          <div class="confidence-wrapper">
+            <div class="confidence-bar">
+              <div class="confidence-fill" id="confidenceFill"></div>
+            </div>
+            <p class="confidence-text" id="confidenceText">Probability: 0%</p>
+          </div>
+          <p class="result-note" id="resultNote">
+            The model predicts this profile would likely have survived the
+            disaster.
+          </p>
+          <button type="button" class="btn-secondary" id="resetBtn">
+            Analyze Another Profile
+          </button>
+        </div>
+      </main>
+
+      <footer class="footer">
+        <p>Titanic Survival Prediction System · Project 4</p>
+        <p class="footer-meta">SOMADE TOLUWANI (22CH032062)</p>
+      </footer>
+    </div>
+
+    <script>
+      const form = document.getElementById("predictionForm");
+      const loading = document.getElementById("loading");
+      const resultSection = document.getElementById("resultSection");
+      const predictBtn = document.getElementById("predictBtn");
+      const resetBtn = document.getElementById("resetBtn");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        loading.classList.add("show");
+        resultSection.classList.remove("show");
+        predictBtn.disabled = true;
+
+        const data = {
+          pclass: document.getElementById("pclass").value,
+          sex: document.getElementById("sex").value,
+          age: document.getElementById("age").value,
+          sibsp: document.getElementById("sibsp").value,
+          fare: document.getElementById("fare").value,
+        };
+
+        try {
+          const res = await fetch("/predict", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data),
+          });
+          const result = await res.json();
+
+          if (result.success) {
+            loading.classList.remove("show");
+            resultSection.classList.add("show");
+
+            const titleEl = document.getElementById("predictionResult");
+            titleEl.textContent = result.prediction;
+            titleEl.className =
+              "result-title " + (result.survived ? "survived" : "died");
+
+            const confidence = (result.confidence * 100).toFixed(1);
+            document.getElementById("confidenceFill").style.width =
+              confidence + "%";
+            document.getElementById(
+              "confidenceText",
+            ).textContent = `Probability: ${confidence}%`;
+
+            document.getElementById("resultNote").textContent = result.survived
+              ? "Statistical analysis suggests a high survival probability for this profile."
+              : "Current metrics indicate a low survival probability for this specific profile.";
+          }
+        } catch (err) {
+          loading.classList.remove("show");
+          alert("Error: " + err.message);
+        } finally {
+          predictBtn.disabled = false;
+        }
+      });
+
+      resetBtn.addEventListener("click", () => {
+        resultSection.classList.remove("show");
+        form.reset();
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,28 @@
+============================================================
+TITANIC SURVIVAL PREDICTION SYSTEM
+CSC415 Holiday Assignment - Project 4
+============================================================
+
+Student Information:
+--------------------
+Name: BOLUWATIFE GRACE OJIKUTU
+Matric Number: 22CD032175
+
+Technical Details:
+------------------
+Machine Learning Algorithm: Random Forest Classifier
+Model Persistence Method: Joblib (.pkl format)
+Web Framework: Flask
+Features Used (5 selected): 
+  1. Pclass (Passenger Class)
+  2. Sex (Gender)
+  3. Age
+  4. SibSp (Siblings/Spouses on board)
+  5. Fare
+
+Deployment Information:
+-----------------------
+Live URL: https://titanic-survival-prediction-system-6ukf.onrender.com
+GitHub Repository: https://github.com/gfadele2203453-lang/TITANIC-SURVIVAL-PREDICTION-SYSTEM
+
+============================================================
